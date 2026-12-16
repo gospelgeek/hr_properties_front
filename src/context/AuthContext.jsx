@@ -69,7 +69,7 @@ export const AuthProvider = ({ children }) => {
       console.error('Google login error:', error);
       return { 
         success: false, 
-        error: error.response?.data?.detail || 'Error logging in with Google' 
+        error: error.response?.data?.error || error.response?.data?.detail || 'Error logging in with Google'
       };
     }
   };
