@@ -9,30 +9,6 @@ const api = axios.create({
   },
 });
 
-const maskClientId = (value) => {
-  if (!value) return '<missing>';
-  if (value.length <= 12) return `${value.slice(0, 3)}...`;
-  return `${value.slice(0, 8)}...${value.slice(-12)}`;
-};
-
-const getGoogleTokenDebug = (token) => {
-  try {
-    const payload = token.split('.')[1]
-      .replace(/-/g, '+')
-      .replace(/_/g, '/');
-    const decoded = JSON.parse(atob(payload));
-    return {
-      aud: decoded.aud,
-      iss: decoded.iss,
-      exp: decoded.exp,
-      iat: decoded.iat,
-      email_verified: decoded.email_verified,
-    };
-  } catch (error) {
-    return { decode_error: error.name };
-  }
-};
-
 // Login de Cliente (username/password)
 export const loginClient = async (username, password) => {
   const response = await api.post('users/login/', {
@@ -44,32 +20,10 @@ export const loginClient = async (username, password) => {
 
 // Login de Admin (Google OAuth)
 export const loginGoogle = async (idToken) => {
-  const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
-  console.info('[GOOGLE_AUTH] sending token to backend', {
-    apiUrl: `${API_URL}users/google/`,
-    clientId: maskClientId(clientId),
-    tokenLength: idToken?.length || 0,
-    tokenParts: idToken?.split('.')?.length || 0,
-    claims: idToken ? getGoogleTokenDebug(idToken) : null,
+  const response = await api.post('users/google/', {
+    id_token: idToken
   });
-
-  try {
-    const response = await api.post('users/google/', {
-      id_token: idToken
-    });
-    console.info('[GOOGLE_AUTH] backend login succeeded', {
-      status: response.status,
-      roles: response.data?.user?.roles,
-    });
-    return response.data;
-  } catch (error) {
-    console.error('[GOOGLE_AUTH] backend login failed', {
-      status: error.response?.status,
-      response: error.response?.data,
-      apiUrl: `${API_URL}users/google/`,
-    });
-    throw error;
-  }
+  return response.data;
 };
 
 // Renovar Access Token
