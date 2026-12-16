@@ -30,7 +30,6 @@ export const AuthProvider = ({ children }) => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    console.log('AuthProvider montado');
     // Verificar si hay un usuario guardado al cargar
     const storedUser = getUserFromStorage();
     const token = getAccessToken();
@@ -49,8 +48,6 @@ export const AuthProvider = ({ children }) => {
       setUser(data.user);
       return { success: true };
     } catch (error) {
-      console.log('Error logging in with client:', error.response?.data);
-      console.error('Login error:', error);
       return { 
         success: false, 
         error: error.response?.data?.detail 
@@ -66,7 +63,6 @@ export const AuthProvider = ({ children }) => {
       setUser(data.user);
       return { success: true };
     } catch (error) {
-      console.error('Google login error:', error);
       return { 
         success: false, 
         error: error.response?.data?.error || error.response?.data?.detail || 'Error logging in with Google'
@@ -81,7 +77,7 @@ export const AuthProvider = ({ children }) => {
         await logoutApi(refreshToken);
       }
     } catch (error) {
-      console.error('Logout error:', error);
+      // El cierre de sesión local se ejecuta aunque falle la solicitud remota.
     } finally {
       clearAuth();
       setUser(null);
@@ -101,7 +97,7 @@ export const AuthProvider = ({ children }) => {
       saveTokens(data.access, refresh);
       return true;
     } catch (error) {
-      console.error('Token refresh error:', error);
+      // El usuario será desconectado si la renovación falla.
       handleLogout();
       return false;
     }
